@@ -51,7 +51,7 @@ open_assistant_log "$LOG_FILE" restore
 # not treat a zero-sleep return as proof nothing changed in the pane.
 wait_for_session_client() {
 	local pane_id="$1" client_wait=0
-	while [ "$(tmux list-clients -t "$pane_id" 2>/dev/null | wc -l)" -eq 0 ] && [ $client_wait -lt 50 ]; do
+	while [ "$(tmux list-clients -f '#{?client_control_mode,0,1}' -t "$pane_id" 2>/dev/null | wc -l)" -eq 0 ] && [ $client_wait -lt 50 ]; do
 		sleep 0.1
 		client_wait=$((client_wait + 1))
 	done
