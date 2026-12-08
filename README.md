@@ -2,7 +2,7 @@
 
 ## About this fork
 
-This is `postfix/tmux-assistant-resurrect`, a fork of [timvw/tmux-assistant-resurrect](https://github.com/timvw/tmux-assistant-resurrect). It changes one line: how restore waits for a terminal before it restarts a restored assistant. Everything else is upstream code.
+This is `postfix/tmux-assistant-resurrect`, a fork of [timvw/tmux-assistant-resurrect](https://github.com/timvw/tmux-assistant-resurrect). It changes one line: how restore waits for a terminal before it restarts a restored assistant. Everything else is upstream code. The Installation section below is upstream's, with its two plugin lines changed to the `postfix` forks (`postfix/tmux-resurrect` and `postfix/tmux-assistant-resurrect`).
 
 ### What is changed
 
@@ -26,6 +26,14 @@ Then press `prefix + I`. Without tpm, clone the fork into the plugin folder:
 ```sh
 git clone https://github.com/postfix/tmux-assistant-resurrect ~/.tmux/plugins/tmux-assistant-resurrect
 ```
+
+Then add this line to `~/.tmux.conf`, after the line that loads tmux-resurrect, so tmux loads the plugin:
+
+```text
+run-shell ~/.tmux/plugins/tmux-assistant-resurrect/tmux-assistant-resurrect.tmux
+```
+
+Reload the config with `tmux source-file ~/.tmux.conf`, or restart the tmux server.
 
 Installing this plugin writes hooks into `~/.claude/settings.json` and `~/.cursor/hooks.json`, plus the other files listed under [Installation](#installation) below. That is upstream behaviour; the fork does not change it. The [installer options](docs/configuration.md#native-hookplugin-installers) switch each one off.
 
@@ -121,9 +129,9 @@ Add to your `~/.tmux.conf`:
 
 ```bash
 set -g @plugin 'tmux-plugins/tpm'
-set -g @plugin 'tmux-plugins/tmux-resurrect'
+set -g @plugin 'postfix/tmux-resurrect'
 set -g @plugin 'tmux-plugins/tmux-continuum'
-set -g @plugin 'timvw/tmux-assistant-resurrect'
+set -g @plugin 'postfix/tmux-assistant-resurrect'
 
 # Optional: restore terminal text in non-assistant panes after tmux restart.
 # If enabled, the plugin automatically strips captured content for assistant
