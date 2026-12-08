@@ -1,5 +1,47 @@
 # tmux-assistant-resurrect
 
+## About this fork
+
+This is `postfix/tmux-assistant-resurrect`, a fork of [timvw/tmux-assistant-resurrect](https://github.com/timvw/tmux-assistant-resurrect). It changes one line: how restore waits for a terminal before it restarts a restored assistant. Everything else is upstream code.
+
+### What is changed
+
+- `aff1563`: `wait_for_session_client` in `scripts/restore-assistant-sessions.sh` counts only clients that are not control-mode clients (`tmux list-clients -t PANE -f '#{?client_control_mode,0,1}'`).
+- `bad965f`: puts `-t` first again in that call, so the plugin's unit tests, whose fake `tmux` reads the target by position, pass (333 of 333 in `test/restore-unit-tests.sh`). tmux itself accepts the flags in either order.
+
+### Why
+
+Some tools attach control-mode clients (`tmux -C`): [litty](https://github.com/postfix/litty), the iTerm2 tmux integration, and scripts that drive tmux this way. Upstream counts every client, so a control client ends the wait at once, and restored assistants start before a real terminal is attached.
+
+### Install
+
+With [tpm](https://github.com/tmux-plugins/tpm), replace the upstream line in your tmux config:
+
+```text
+set -g @plugin 'postfix/tmux-assistant-resurrect'
+```
+
+Then press `prefix + I`. Without tpm, clone the fork into the plugin folder:
+
+```sh
+git clone https://github.com/postfix/tmux-assistant-resurrect ~/.tmux/plugins/tmux-assistant-resurrect
+```
+
+Installing this plugin writes hooks into `~/.claude/settings.json` and `~/.cursor/hooks.json`, plus the other files listed under [Installation](#installation) below. That is upstream behaviour; the fork does not change it. The [installer options](docs/configuration.md#native-hookplugin-installers) switch each one off.
+
+The fork's fix for control-mode clients in tmux-resurrect itself is in [postfix/tmux-resurrect](https://github.com/postfix/tmux-resurrect).
+
+### How the fork follows upstream
+
+Upstream changes are merged into this fork, and the commits above stay on top. This fork is the only place these changes live. To see them as a diff against upstream, open https://github.com/timvw/tmux-assistant-resurrect/compare/main...postfix:tmux-assistant-resurrect:main?expand=1 — or, in a clone, `git remote add upstream https://github.com/timvw/tmux-assistant-resurrect.git && git fetch upstream && git diff upstream/main...main`.
+
+### How it was tested
+
+- `test/restore-unit-tests.sh`: 333 passed, 0 failed.
+- On a private tmux 3.5a server with litty attached and one real terminal client, with the forked tmux-resurrect: the assistant restore finished 2 of 2 panes, and it waited for the real terminal instead of returning early because of a litty control client.
+
+---
+
 > **Disclaimer**: This project was entirely vibecoded (designed and implemented
 > through conversation with AI coding assistants). It has been end-to-end tested
 > in Docker with real CLI binaries (Claude/Copilot/OpenCode/Codex/Pi/Oh My Pi)
